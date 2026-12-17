@@ -17,7 +17,7 @@
 
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav mr-auto">
-                <li><a href="http://localhost:8080/salaries?page=0&amp;size=10&amp;sortProperty=nom&amp;sortDirection=ASC" class="nav-link">Liste des salariés <span class="badge badge-primary">26</span></a></li>
+                <li><a href="http://localhost:8080/salaries?page=0&amp;size=10&amp;sortProperty=nom&amp;sortDirection=ASC" class="nav-link">Liste des salariés <span class="badge badge-primary" data-th-text="${nbSalarier}">26</span></a></li>
             </ul>
 
             <form class="form-inline my-2 my-lg-0" role="search" action="http://localhost:8080/salaries" method="GET">
@@ -33,24 +33,25 @@
 <div class="container">
     <div th:text="#{msg.salarie}"></div><!-- TODO better messages example -->
 
-    <h2>Détail du salarié</h2>
+    <h2 th:if="${salarie_id != null}">Détail du salarié</h2>
+    <h2 th:if="${salarie_id == null}">Creer un salarié</h2>
     
-    <form id="saveForm" action="http://localhost:8080/salaries/aide/10" method="post" class="row">
+    <form id="saveForm" th:action="@{/salaries/{link}(link=${link_form})}" method="post" class="row">
 
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-control-label" for="id">ID</label>
-                <input type="text" value="10" class="form-control" name="id" id="id" disabled="true">
+                <label class="form-control-label" for="id" th:if="${salarie_id != null}">ID</label>
+                <input type="text" th:value="${salarie_id}" value="10" class="form-control" name="id" id="id" disabled="true" th:if="${salarie_id != null}">
 
                 <label class="form-control-label" for="nom">Nom</label>
-                <input type="text" value="Jean Dupont" class="form-control" name="nom" id="nom">
-
+                <input type="text" th:value="${salarie_nom}" value="Jean" class="form-control" name="nom" id="nom">
+                
                 <label class="form-control-label" for="moisEnCours">moisEnCours</label>
-                <input type="date" value="03/2023" class="form-control" name="moisEnCours"
+                <input type="date" th:value="${salarie_mois_en_cours}" value="03/2023" class="form-control" name="moisEnCours"
                        id="moisEnCours">
 
                 <label class="form-control-label" for="moisDebutContrat">moisDebutContrat</label>
-                <input type="date" value="08/2022" class="form-control" name="moisDebutContrat" id="moisDebutContrat">
+                <input type="date" th:value="${salarie_mois_debut_contrat}" value="08/2022" class="form-control" name="moisDebutContrat" id="moisDebutContrat">
             </div>
         </div>
 
@@ -60,7 +61,7 @@
                 <div>
                     <label class="form-control-label" for="joursTravaillesAnneeN">joursTravaillesAnneeN</label>
                     <div class="input-group">
-                        <input type="number" step="0.5" value="20" class="form-control" name="joursTravaillesAnneeN" id="joursTravaillesAnneeN">
+                        <input type="number" step="0.5" th:value="${joursTravaillesAnneeN}" value="20" class="form-control" name="joursTravaillesAnneeN" id="joursTravaillesAnneeN">
                         <div class="input-group-append">
                             <span class="input-group-text">j</span>
                         </div>
@@ -70,7 +71,7 @@
                 <div>
                     <label class="form-control-label" for="congesPayesAcquisAnneeN">congesPayesAcquisAnneeN</label>
                     <div class="input-group">
-                        <input type="number" step="0.5" value="2.5" class="form-control" name="congesPayesAcquisAnneeN" id="congesPayesAcquisAnneeN">
+                        <input type="number" step="0.5" th:value="${congesPayesAcquisAnneeN}" value="2.5" class="form-control" name="congesPayesAcquisAnneeN" id="congesPayesAcquisAnneeN">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -84,7 +85,7 @@
             <div>
                 <label class="form-control-label" for="joursTravaillesAnneeNMoins1">joursTravaillesAnneeNMoins1</label>
                 <div class="input-group">
-                    <input type="number" step="0.5" value="80" class="form-control" name="joursTravaillesAnneeNMoins1" id="joursTravaillesAnneeNMoins1">
+                    <input type="number" step="0.5" th:value="${joursTravaillesAnneeNMoins1}" value="80" class="form-control" name="joursTravaillesAnneeNMoins1" id="joursTravaillesAnneeNMoins1">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -94,7 +95,7 @@
             <div>
                 <label class="form-control-label" for="congesPayesAcquisAnneeNMoins1">congesPayesAcquisAnneeNMoins1</label>
                 <div class="input-group">
-                    <input type="number" step="0.5" value="10" class="form-control" name="congesPayesAcquisAnneeNMoins1" id="congesPayesAcquisAnneeNMoins1">
+                    <input type="number" step="0.5" th:value="${congesPayesAcquisAnneeNMoins1}" value="10" class="form-control" name="congesPayesAcquisAnneeNMoins1" id="congesPayesAcquisAnneeNMoins1">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -104,7 +105,7 @@
             <div>
                 <label class="form-control-label" for="congesPayesPrisAnneeNMoins1">congesPayesPrisAnneeNMoins1</label>
                 <div class="input-group">
-                    <input type="number" step="0.5" value="4" class="form-control" name="congesPayesPrisAnneeNMoins1" id="congesPayesPrisAnneeNMoins1">
+                    <input type="number" step="0.5" th:value="${congesPayesPrisAnneeNMoins1}" value="4" class="form-control" name="congesPayesPrisAnneeNMoins1" id="congesPayesPrisAnneeNMoins1">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -118,22 +119,22 @@
     <div class="row">
         <div class="col-lg-6">
             <ul class="list-group list-unstyled">
-                <li class="alert alert-danger" role="alert">Erreur dans un champ !</li>
+                <li class="alert alert-danger" role="alert"th:if="${erreur_champ != null}"><span data-th-text="${erreur_champ}" ></span></li>
             </ul>
         </div>
     </div>
     <div class="row mt-2">
         <div class="col-lg-6">
-            <input form="saveForm" class="btn btn-primary" type="submit" value="Enregistrer">
-            <a href="/salaries/10/delete" class="btn btn-danger">Supprimer</a>
+            <input form="saveForm" class="btn btn-primary" type="submit" value="Enregistrer" th:if="${salarie_id != null}">
+            <input form="saveForm" class="btn btn-primary" type="submit" value="Creer" th:if="${salarie_id == null}">
+            <a href="/salaries/10/delete" class="btn btn-danger" th:if="${salarie_id != null}">Supprimer</a>
         </div>
     </div>
 
     <div class="row">
     <table>
-        <tr><td class="alert alert-danger" role="alert">Erreur de type de données !</td></tr>
+        <tr><td class="alert alert-danger" role="alert" th:if="${erreur_result != null}"><span data-th-text="${erreur_result}" ></span></td></tr>
     </table>
-    <div>Erreur globale spécifique !</div>
     </div>
 </div>
 

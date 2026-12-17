@@ -47,20 +47,15 @@
         </tr>
         </thead>
         <tbody>
-        <tr>
-          <th scope="row">1</th>
-          <td>Jeanne Dupond</td>
-          <td><a href="/salaries/aide/2" class="btn btn-primary ember-view">Détail</a></td>
-        </tr>
-        <tr>
-          <th scope="row">2</th>
-          <td>Robert Martin</td>
-          <td><a href="/salaries/aide/3" class="btn btn-primary ember-view">Détail</a></td>
+        <<tr th:each="salarie : ${salaries_list}">
+          <th scope="row"><span data-th-text="${salarie.id}" ></th>
+          <td><span data-th-text="${salarie.nom}" ></span></td>
+          <td><a th:href="@{/salaries/{id}(id=${salarie.id})}" class="btn btn-primary ember-view">Détail</a></td>
         </tr>
         </tbody>
       </table>
       <div class="row">
-        <div class="col-lg-6"><p>Affichage des salariés 1 à 10 sur un total de <span>11</span></p>
+        <div class="col-lg-6"><p>Affichage des salariés 1 à 10 sur un total de <span data-th-text="${nbSalarier}" ></span></p>
         </div>
         <div class="col-lg-6">
           <ul class="pagination">
