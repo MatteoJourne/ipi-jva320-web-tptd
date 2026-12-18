@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{head :: head('Erreur 404 - Page introuvableé')}"></head>
+
+<body>
+    <div class="container text-center mt-5">
+
+        <h1 class="display-1 text-danger">404</h1>
+
+        <h2>Ressource introuvable</h2>
+
+        <a th:href="@{/salaries}" class="btn btn-primary mt-3">
+            Retour à la liste des salariés
+        </a>
+
+        <a th:href="@{/}" class="btn btn-secondary mt-3">
+            Accueil
+        </a>
+
+    </div>
+</body>
+</html>

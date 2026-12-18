@@ -1,57 +1,34 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    
-    <title>Gestion des salariés</title>
-    <link rel="stylesheet" href="/static/bootstrap.min.css">
-    <link rel="stylesheet" href="./static/font-awesome.css">
-</head>
+
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{head :: head('Détail du salarié')}"></head>
 <body>
-
 <div>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="http://localhost:8080/">Gestion des salariés</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav mr-auto">
-                <li><a href="http://localhost:8080/salaries?page=0&amp;size=10&amp;sortProperty=nom&amp;sortDirection=ASC" class="nav-link">Liste des salariés <span class="badge badge-primary" data-th-text="${nbSalarier}">26</span></a></li>
-            </ul>
-
-            <form class="form-inline my-2 my-lg-0" role="search" action="http://localhost:8080/salaries" method="GET">
-                <div class="form-group form-inline">
-                    <input name="nom" class="form-control" placeholder="Rechercher un nom" type="text">
-                </div>
-                <button type="submit" class="btn btn-outline-success ml-2 my-2 my-sm-0">Rechercher</button>
-            </form>
-        </div>
-    </nav>
+    <nav th:replace="~{common :: menu(${nbSalarier}, 'Gestion des salariés')}" class="navbar navbar-expand-lg navbar-light bg-light">
 </div>
 
 <div class="container">
     <div th:text="#{msg.salarie}"></div><!-- TODO better messages example -->
 
-    <h2 th:if="${salarie_id != null}">Détail du salarié</h2>
-    <h2 th:if="${salarie_id == null}">Creer un salarié</h2>
+    <h2 th:if="${salarie != null}">Détail du salarié</h2>
+    <h2 th:if="${salarie == null}">Creer un salarié</h2>
     
     <form id="saveForm" th:action="@{/salaries/{link}(link=${link_form})}" method="post" class="row">
 
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-control-label" for="id" th:if="${salarie_id != null}">ID</label>
-                <input type="text" th:value="${salarie_id}" value="10" class="form-control" name="id" id="id" disabled="true" th:if="${salarie_id != null}">
+                <label class="form-control-label" for="id" th:if="${salarie != null}">ID</label>
+                <input th:if="${salarie != null}" type="text" th:value="${salarie.id}" value="10" class="form-control" name="id" id="id" disabled="true">
 
                 <label class="form-control-label" for="nom">Nom</label>
-                <input type="text" th:value="${salarie_nom}" value="Jean" class="form-control" name="nom" id="nom">
+                <input type="text" th:value="${salarie != null ? salarie.nom : ''}" value="Jean" class="form-control" name="nom" id="nom">
                 
                 <label class="form-control-label" for="moisEnCours">moisEnCours</label>
-                <input type="date" th:value="${salarie_mois_en_cours}" value="03/2023" class="form-control" name="moisEnCours"
+                <input type="date" th:value="${salarie != null ? salarie.moisEnCours : ''}" value="03/2023" class="form-control" name="moisEnCours"
                        id="moisEnCours">
 
                 <label class="form-control-label" for="moisDebutContrat">moisDebutContrat</label>
-                <input type="date" th:value="${salarie_mois_debut_contrat}" value="08/2022" class="form-control" name="moisDebutContrat" id="moisDebutContrat">
+                <input type="date" th:value="${salarie != null ? salarie.moisDebutContrat : ''}" value="08/2022" class="form-control" name="moisDebutContrat" id="moisDebutContrat">
             </div>
         </div>
 
@@ -61,7 +38,7 @@
                 <div>
                     <label class="form-control-label" for="joursTravaillesAnneeN">joursTravaillesAnneeN</label>
                     <div class="input-group">
-                        <input type="number" step="0.5" th:value="${joursTravaillesAnneeN}" value="20" class="form-control" name="joursTravaillesAnneeN" id="joursTravaillesAnneeN">
+                        <input type="number" step="0.5" th:value="${salarie != null ? salarie.joursTravaillesAnneeN : ''}" value="20" class="form-control" name="joursTravaillesAnneeN" id="joursTravaillesAnneeN">
                         <div class="input-group-append">
                             <span class="input-group-text">j</span>
                         </div>
@@ -71,7 +48,7 @@
                 <div>
                     <label class="form-control-label" for="congesPayesAcquisAnneeN">congesPayesAcquisAnneeN</label>
                     <div class="input-group">
-                        <input type="number" step="0.5" th:value="${congesPayesAcquisAnneeN}" value="2.5" class="form-control" name="congesPayesAcquisAnneeN" id="congesPayesAcquisAnneeN">
+                        <input type="number" step="0.5" th:value="${salarie != null ? salarie.congesPayesAcquisAnneeN : ''}" value="2.5" class="form-control" name="congesPayesAcquisAnneeN" id="congesPayesAcquisAnneeN">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -85,7 +62,7 @@
             <div>
                 <label class="form-control-label" for="joursTravaillesAnneeNMoins1">joursTravaillesAnneeNMoins1</label>
                 <div class="input-group">
-                    <input type="number" step="0.5" th:value="${joursTravaillesAnneeNMoins1}" value="80" class="form-control" name="joursTravaillesAnneeNMoins1" id="joursTravaillesAnneeNMoins1">
+                    <input type="number" step="0.5" th:value="${salarie != null ? salarie.joursTravaillesAnneeNMoins1 : ''}" value="80" class="form-control" name="joursTravaillesAnneeNMoins1" id="joursTravaillesAnneeNMoins1">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -95,7 +72,7 @@
             <div>
                 <label class="form-control-label" for="congesPayesAcquisAnneeNMoins1">congesPayesAcquisAnneeNMoins1</label>
                 <div class="input-group">
-                    <input type="number" step="0.5" th:value="${congesPayesAcquisAnneeNMoins1}" value="10" class="form-control" name="congesPayesAcquisAnneeNMoins1" id="congesPayesAcquisAnneeNMoins1">
+                    <input type="number" step="0.5" th:value="${salarie != null ? salarie.congesPayesAcquisAnneeNMoins1 : ''}" value="10" class="form-control" name="congesPayesAcquisAnneeNMoins1" id="congesPayesAcquisAnneeNMoins1">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -105,7 +82,7 @@
             <div>
                 <label class="form-control-label" for="congesPayesPrisAnneeNMoins1">congesPayesPrisAnneeNMoins1</label>
                 <div class="input-group">
-                    <input type="number" step="0.5" th:value="${congesPayesPrisAnneeNMoins1}" value="4" class="form-control" name="congesPayesPrisAnneeNMoins1" id="congesPayesPrisAnneeNMoins1">
+                    <input type="number" step="0.5" th:value="${salarie != null ? salarie.congesPayesPrisAnneeNMoins1 : ''}" value="4" class="form-control" name="congesPayesPrisAnneeNMoins1" id="congesPayesPrisAnneeNMoins1">
                     <div class="input-group-append">
                         <span class="input-group-text">j</span>
                     </div>
@@ -125,9 +102,9 @@
     </div>
     <div class="row mt-2">
         <div class="col-lg-6">
-            <input form="saveForm" class="btn btn-primary" type="submit" value="Enregistrer" th:if="${salarie_id != null}">
-            <input form="saveForm" class="btn btn-primary" type="submit" value="Creer" th:if="${salarie_id == null}">
-            <a href="/salaries/10/delete" class="btn btn-danger" th:if="${salarie_id != null}">Supprimer</a>
+            <input form="saveForm" class="btn btn-primary" type="submit" value="Enregistrer" th:if="${salarie != null}">
+            <input form="saveForm" class="btn btn-primary" type="submit" value="Creer" th:if="${salarie == null}">
+            <a th:if="${salarie != null}" th:href="@{/salaries/{id}/delete(id=${salarie.id})}" class="btn btn-danger">Supprimer</a>
         </div>
     </div>
 

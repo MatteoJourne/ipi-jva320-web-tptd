@@ -2,8 +2,10 @@ package com.ipi.jva320.controller;
 
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.ipi.jva320.exception.SalarieException;
 import com.ipi.jva320.model.SalarieAideADomicile;
@@ -36,15 +39,7 @@ public class HomeController {
         model.put("link_form", id);
 
         SalarieAideADomicile salarie = salarieAideADomicileService.getSalarie(id);
-        model.put("salarie_id", id);
-        model.put("salarie_nom", salarie.getNom());
-        model.put("salarie_mois_en_cours", salarie.getMoisEnCours());
-        model.put("salarie_mois_debut_contrat", salarie.getMoisDebutContrat());
-        model.put("joursTravaillesAnneeNMoins1", salarie.getJoursTravaillesAnneeNMoins1());
-        model.put("congesPayesAcquisAnneeNMoins1", salarie.getCongesPayesAcquisAnneeNMoins1());
-        model.put("congesPayesPrisAnneeNMoins1", salarie.getCongesPayesPrisAnneeNMoins1());
-        model.put("joursTravaillesAnneeN", salarie.getJoursTravaillesAnneeN());
-        model.put("congesPayesAcquisAnneeN", salarie.getCongesPayesAcquisAnneeN());
+        model.put("salarie", salarie);
 
         String erreur_result = null;
         String erreur_champ = null;
@@ -59,15 +54,7 @@ public class HomeController {
         model.put("nbSalarier", salarieAideADomicileService.countSalaries());
         model.put("link_form", "aide/new");
 
-        model.put("salarie_id", null);
-        model.put("salarie_nom", null);
-        model.put("salarie_mois_en_cours", null);
-        model.put("salarie_mois_debut_contrat", null);
-        model.put("joursTravaillesAnneeNMoins1", null);
-        model.put("congesPayesAcquisAnneeNMoins1", null);
-        model.put("congesPayesPrisAnneeNMoins1", null);
-        model.put("joursTravaillesAnneeN", null);
-        model.put("congesPayesAcquisAnneeN", null);
+        model.put("salarie", null);
 
         String erreur_result = null;
         String erreur_champ = null;
@@ -124,10 +111,41 @@ public class HomeController {
     }
 
     @GetMapping(value = "/salaries")
-    public String liste_Salarie(final ModelMap model){ 
-        model.put("salaries_list", salarieAideADomicileService.getSalaries());
-        model.put("nbSalarier", salarieAideADomicileService.countSalaries());
+    public String liste_Salarie(@RequestParam(value = "nom", required = false) String nom, ModelMap model) throws SalarieException {
+        
+        if (nom == null || nom.trim().isEmpty()) {
+            model.put("salaries_list", salarieAideADomicileService.getSalaries());
+            model.put("nbSalarier", salarieAideADomicileService.countSalaries());
+        }
+        else{
+            List<SalarieAideADomicile> liste = salarieAideADomicileService.getSalaries(nom);
+
+            if (liste.isEmpty()){
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Le salarié "+nom+" est introuvable.");
+            }
+            model.put("salaries_list", liste);
+            model.put("nbSalarier", liste.size());
+        }
 
         return "list";
     }
+
+    @GetMapping(value = "/salaries/{id}/delete")
+    public String delete_Salarie(final ModelMap model, @PathVariable(value = "id") Long id){ 
+        
+        String erreur_result = null;
+        String erreur_champ = null;
+        
+        try {
+            salarieAideADomicileService.deleteSalarieAideADomicile(id);
+        } catch (Exception e) {
+            erreur_champ = e.getMessage();
+        }
+
+        model.put("erreur_champ", erreur_result);
+        model.put("erreur_result", erreur_champ);
+
+        return "redirect:/salaries";
+    }
+
 }

@@ -23,8 +23,13 @@ public class DataInitService implements CommandLineRunner {
         }
 
         SalarieAideADomicile s1 = this.salarieAideADomicileService.creerSalarieAideADomicile(
-                new SalarieAideADomicile("Jean", LocalDate.parse("2022-12-05"), LocalDate.parse("2022-12-05"),
+                new SalarieAideADomicile("Jean Dupond", LocalDate.parse("2022-12-05"), LocalDate.parse("2022-12-05"),
                         20, 0,
                         80, 10, 1));
+
+        SalarieAideADomicile s2 = this.salarieAideADomicileService.creerSalarieAideADomicile(
+                new SalarieAideADomicile("Mattéo JOURNE", LocalDate.parse("2026-12-17"), LocalDate.parse("2027-09-01"),
+                        10, 0,
+                        50, 10, 1));
     }
 }
