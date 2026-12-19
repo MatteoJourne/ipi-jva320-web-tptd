@@ -2,6 +2,7 @@ package com.ipi.jva320.repository;
 
 import com.ipi.jva320.model.SalarieAideADomicile;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -18,5 +19,7 @@ public interface SalarieAideADomicileRepository extends CrudRepository<SalarieAi
     @Query("select sum(congesPayesPrisAnneeNMoins1)/sum(congesPayesAcquisAnneeNMoins1) from SalarieAideADomicile")
     Double partCongesPrisTotauxAnneeNMoins1();
 
-    List<SalarieAideADomicile> findAllByNom(String nom, Pageable pageable);
+    Page<SalarieAideADomicile> findAllByNom(String nom, Pageable pageable);
+
+    Page<SalarieAideADomicile> findByNomContainingIgnoreCase(String nom, Pageable pageable);
 }

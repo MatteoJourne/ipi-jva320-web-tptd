@@ -5,6 +5,10 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
@@ -111,20 +115,28 @@ public class HomeController {
     }
 
     @GetMapping(value = "/salaries")
-    public String liste_Salarie(@RequestParam(value = "nom", required = false) String nom, ModelMap model) throws SalarieException {
+    public String liste_Salarie(
+        @RequestParam(value = "nom", required = false) String nom,
+        @RequestParam(value = "page", defaultValue = "0") int page,
+        @RequestParam(value = "size", defaultValue = "10") int size,
+        @RequestParam(value = "sortProperty", defaultValue = "id") String sortProperty,
+        @RequestParam(value = "sortDirection", defaultValue = "ASC") String sortDirection,
+        ModelMap model) throws SalarieException {
         
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortProperty));
+
         if (nom == null || nom.trim().isEmpty()) {
-            model.put("salaries_list", salarieAideADomicileService.getSalaries());
+            model.put("salaries_list", salarieAideADomicileService.getSalaries(pageable));
             model.put("nbSalarier", salarieAideADomicileService.countSalaries());
         }
         else{
-            List<SalarieAideADomicile> liste = salarieAideADomicileService.getSalaries(nom);
+            Page<SalarieAideADomicile> liste = salarieAideADomicileService.getSalaries(nom, pageable);
 
-            if (liste.isEmpty()){
+            if (liste.getTotalElements()==0){
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Le salarié "+nom+" est introuvable.");
             }
             model.put("salaries_list", liste);
-            model.put("nbSalarier", liste.size());
+            model.put("nbSalarier", liste.getTotalElements());
         }
 
         return "list";

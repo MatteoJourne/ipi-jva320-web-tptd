@@ -4,7 +4,7 @@
 <body>
 
 <div>
-    <nav th:replace="~{common :: menu('', 'Gestion des salariés')}" class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav th:replace="~{common :: menu('', 'Gestion des salariés')}"></nav>
 </div>
 
 <div class="container">
@@ -16,36 +16,48 @@
         <thead>
         <tr>
           <th scope="col">ID
-            <a href="/salaries?page=0&size=10&sortProperty=id&sortDirection=DESC"><i class="fa fa-chevron-up"></i></a>
-          </th>
+            <a th:href="@{/salaries(nom=${param.nom != null ? param.nom : null}, page=${param.page != null ? param.page : 0}, size=10, sortProperty='id', sortDirection=${param.sortDirection != null && param.sortDirection[0] == 'ASC' ? 'DESC' : 'ASC'})}">
+              <i class="fa fa-chevron-up"></i>
+            </a>
+          </th>   
           <th scope="col">Nom
-            <a href="/salaries?page=0&size=10&sortProperty=nom&sortDirection=DESC"><i class="fa fa-chevron-up"></i></a>
+            <a th:href="@{/salaries(nom=${param.nom != null ? param.nom : null}, page=${param.page != null ? param.page : 0}, size=10, sortProperty='nom', sortDirection=${param.sortDirection != null && param.sortDirection[0] == 'ASC' ? 'DESC' : 'ASC'})}">
+                <i class="fa fa-chevron-up"></i>
+            </a>
           </th>
-          <th scope="col"></th>
         </tr>
         </thead>
         <tbody>
-        <tr th:each="salarie : ${salaries_list}">
-          <th scope="row"><span data-th-text="${salarie.id}" ></th>
-          <td><span data-th-text="${salarie.nom}" ></span></td>
-          <td><a th:href="@{/salaries/{id}(id=${salarie.id})}" class="btn btn-primary ember-view">Détail</a></td>
-        </tr>
+          <tr th:each="salarie : ${salaries_list}">
+            <th scope="row"><span data-th-text="${salarie.id}" ></th>
+
+            <td><span data-th-text="${salarie.nom}" ></span></td>
+            <td><a th:href="@{/salaries/{id}(id=${salarie.id})}" class="btn btn-primary ember-view">Détail</a></td>
+
+          </tr>
         </tbody>
       </table>
       <div class="row">
-        <div class="col-lg-6"><p>Affichage des salariés 1 à 10 sur un total de <span data-th-text="${nbSalarier}" ></span></p>
+        <div class="col-lg-6">
+          <p>Affichage des salariés 1 à 10 sur un total de <span data-th-text="${nbSalarier}" ></span></p>
         </div>
         <div class="col-lg-6">
           <ul class="pagination">
-            <li class="page-item disabled">
-              <a class="page-link" href="/salaries?page=-1&amp;size=10&amp;sortProperty=nom&amp;sortDirection=ASC">«</a>
-            </li>
+            
+            <li th:classappend="${salaries_list.number>0 ? 'page-item' : 'page-item disabled'}">
+              <a class="page-link" th:href="@{/salaries(nom=${param.nom != null ? param.nom : null}, page=${salaries_list.number-1}, size=10, sortProperty=${param.sortProperty != null ? param.sortProperty : 'id'}, sortDirection=${param.sortDirection != null ? param.sortDirection : 'ASC'})}">«</a>
+            </li>      
             <li><a href="#" class="page-link">Page 1</a></li>
-            <li class="page-item ">
-              <a class="page-link" href="/salaries?page=1&amp;size=10&amp;sortProperty=nom&amp;sortDirection=ASC">»</a></li>
-          </ul></div>
+            
+            <li th:classappend="${salaries_list.number<salaries_list.totalPages-1 ? 'page-item' : 'page-item disabled'}">
+              
+              <a class="page-link" th:href="@{/salaries(nom=${param.nom != null ? param.nom : null}, page=${salaries_list.number+1}, size=10, sortProperty=${param.sortProperty != null ? param.sortProperty : 'id'}, sortDirection=${param.sortDirection != null ? param.sortDirection : 'ASC'})}">»</a>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
 </div>
-</div></body></html>
+</div>
+</body>
+</html>

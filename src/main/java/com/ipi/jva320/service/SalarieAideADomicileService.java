@@ -4,6 +4,7 @@ import com.ipi.jva320.exception.SalarieException;
 import com.ipi.jva320.model.Entreprise;
 import com.ipi.jva320.model.SalarieAideADomicile;
 import com.ipi.jva320.repository.SalarieAideADomicileRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,7 +42,7 @@ public class SalarieAideADomicileService {
     }
 
     /**
-     * @return le nombre de salariés dans la base
+     * @return la liste des salariés dans la base
      */
     public List<SalarieAideADomicile> getSalaries() {
         return StreamSupport.stream(salarieAideADomicileRepository.findAll().spliterator(), false)
@@ -49,28 +50,35 @@ public class SalarieAideADomicileService {
     }
 
     /**
-     * @return le nombre de salariés dans la base
+     * @return la liste des salariés dans la base avec un nom specifique
      */
-    public List<SalarieAideADomicile> getSalaries(String nom) {
+    public Page<SalarieAideADomicile> getSalariesExactName(String nom) {
         return salarieAideADomicileRepository.findAllByNom(nom, null);
     }
 
     /**
-     * @return le nombre de salariés dans la base
+     * @return la liste des salariés dans la base avec un nom specifique et un pageable
      */
-    public List<SalarieAideADomicile> getSalaries(String nom, Pageable pageable) {
+    public Page<SalarieAideADomicile> getSalariesExactName(String nom, Pageable pageable) {
         return salarieAideADomicileRepository.findAllByNom(nom, pageable);
     }
 
     /**
-     * @return le nombre de salariés dans la base
+     * @return la liste des salariés dans la base avec un nom specifique et un pageable
+     */
+    public Page<SalarieAideADomicile> getSalaries(String nom, Pageable pageable) {
+        return salarieAideADomicileRepository.findByNomContainingIgnoreCase(nom, pageable);
+    }
+
+    /**
+     * @return les pages des salariés
      */
     public Page<SalarieAideADomicile> getSalaries(Pageable pageable) {
         return salarieAideADomicileRepository.findAll(pageable);
     }
 
     /**
-     * @return le salarie
+     * @return le salarie selon id
      */
     public SalarieAideADomicile getSalarie(Long id) {
         Optional<SalarieAideADomicile> res = salarieAideADomicileRepository.findById(id);
